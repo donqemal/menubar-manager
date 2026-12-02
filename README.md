@@ -1,1 +1,55 @@
-# toolbar-manager
+# Toolbar Manager
+
+A tiny, native macOS menu bar app that hides your menu bar clutter with a single click.
+
+<p>
+  <img src="docs/menubar.png" alt="A tidy menu bar with Toolbar Manager" width="600">
+</p>
+
+## Features
+
+- **One-click hiding.** Left-click the toolbar icon to hide icons, then click again to bring them back.
+- **Four hiding modes:**
+  - **Icons left of the icon**: hide only the icons placed to the left of the Toolbar Manager icon.
+  - **Everything**: hide every icon, including the clock.
+  - **Everything except clock**: keep only the clock and date visible.
+  - **Clock & Control Center**: keep the clock and the Control Center icon.
+- **28 icons to choose from** for the toolbar button: shapes, weather, animals and more.
+- **Everything is local.** No login, no network, no tracking.
+- **Lightweight.** A single Swift file with no dependencies. It runs as a menu bar app with no Dock icon.
+
+<p>
+  <img src="docs/settings.png" alt="Toolbar Manager settings panel" width="360">
+</p>
+
+## Usage
+
+| Action | Result |
+| --- | --- |
+| Left-click the icon | Hide or show menu bar icons |
+| Right-click (or ⌃-click) the icon | Open the settings panel |
+| `Esc` or click outside | Close the settings panel |
+
+## Requirements
+
+- macOS 14 or later (developed and tested on macOS 27)
+- **Accessibility** permission, which is needed to see where icons sit in the menu bar. The app asks for it on first use. You can also grant it in **System Settings → Privacy & Security → Accessibility**.
+
+## Install
+
+```sh
+brew tap donqemal/toolbar-manager https://github.com/donqemal/toolbar-manager
+brew install --cask toolbar-manager
+```
+
+Or download `ToolbarManager.dmg` from [Releases](https://github.com/donqemal/toolbar-manager/releases) and drag the app into **Applications**. It must live in `/Applications` to hide icons. The app is not notarized, so on first launch macOS will block it. Allow it under **System Settings → Privacy & Security → Open Anyway**, or run:
+
+> **Note:** On macOS 27, hiding relies on a private macOS API. A future macOS update may break it. If that happens, hiding stops working and the failure is logged.
+
+## Support
+
+If you find Toolbar Manager useful, you can [buy me a coffee ☕](https://buymeacoffee.com/donqe).
+
+---
+
+Developed with ♥ by donqe

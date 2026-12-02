@@ -1,6 +1,6 @@
 cask "toolbar-manager" do
   version "1.0.0"
-  sha256 "96afad6860909b1bc290a1d5ab04bfafc7aa83c262f7a88df6f0a7944d75f009"
+  sha256 "6197e7caae6fd94c246eddc49d51f6924b93ed6ffb04a4ac6b64401480c2b6bf"
 
   url "https://github.com/donqemal/toolbar-manager/releases/download/v#{version}/ToolbarManager.dmg"
   name "Toolbar Manager"

@@ -9,11 +9,10 @@ A tiny, native macOS menu bar app that hides your menu bar clutter with a single
 ## Features
 
 - **One-click hiding.** Left-click the toolbar icon to hide icons, then click again to bring them back.
-- **Four hiding modes:**
-  - **Icons left of the icon**: hide only the icons placed to the left of the Toolbar Manager icon.
+- **Three hiding modes:**
+  - **Icons left of the icon**: hide only the icons placed to the left of the Toolbar Manager icon. ⌘-drag it next to Control Center to keep just Control Center and the clock.
   - **Everything**: hide every icon, including the clock.
   - **Everything except clock**: keep only the clock and date visible.
-  - **Clock & Control Center**: keep the clock and the Control Center icon.
 - **28 icons to choose from** for the toolbar button: shapes, weather, animals and more.
 - **Everything is local.** No login, no network, no tracking.
 - **Lightweight.** A single Swift file with no dependencies. It runs as a menu bar app with no Dock icon.
@@ -39,6 +38,7 @@ A tiny, native macOS menu bar app that hides your menu bar clutter with a single
 
 ```sh
 brew tap donqemal/toolbar-manager https://github.com/donqemal/toolbar-manager
+brew trust donqemal/toolbar-manager
 brew install --cask toolbar-manager
 ```
 

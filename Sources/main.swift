@@ -51,9 +51,6 @@ final class App: NSObject, NSApplicationDelegate {
         let items = menuItems()
         let ids = knownSystemItemIDs.merging(
             UserDefaults.standard.dictionary(forKey: "systemItemIDs3") as? [String: Int] ?? [:]) { $1 }
-        if items.contains(where: { $0.system && ids[$0.key] == nil }) {
-            return calibrate { self.hidden ? self.hideLeftItems() : () }
-        }
         let mode = UserDefaults.standard.string(forKey: "mode") ?? "left"
         log("mode \(mode); items: \(items.map { "\($0.key)@\(Int($0.x)),\(Int($0.y))" })")
         // Our own item found over AX too: on macOS 27 our button's window frame is not where the icon is drawn.
@@ -66,9 +63,13 @@ final class App: NSObject, NSApplicationDelegate {
             switch mode {
             case "all": return false
             case "clock": return name.contains("clock")
-            case "clockCC": return name.contains("clock") || name.contains("controlcenter") || name.contains("bentobox")
             default: return item.x > me.x
             }
+        }
+        // Only icons that stay visible need an id: everything not allowed is hidden anyway. So the
+        // flickering relearn runs only when a new system icon has to stay, not for every new icon.
+        if kept.contains(where: { $0.system && ids[$0.key] == nil }) {
+            return calibrate { self.hidden ? self.hideLeftItems() : () }
         }
         let bundles = Set(kept.filter { !$0.system }.map(\.bundle)).union([Bundle.main.bundleIdentifier ?? ""])
         let systemIDs = Set(kept.compactMap { ids[$0.key] }.filter { $0 >= 0 })
@@ -80,7 +81,8 @@ final class App: NSObject, NSApplicationDelegate {
 
     // Measured on macOS 27.2 by calibrate(); built in so the usual items need no flicker-y relearn.
     let knownSystemItemIDs = ["com.apple.menuextra.battery": 0, "com.apple.menuextra.clock": 2,
-                              "com.apple.menuextra.wifi": 6, "com.apple.menuextra.controlcenter": 8]
+                              "com.apple.menuextra.sound": 5, "com.apple.menuextra.wifi": 6,
+                              "com.apple.menuextra.controlcenter": 8]
 
     // macOS only exposes system items (battery, Wi-Fi...) as unnamed ids 0..<64. Learn which id is
     // which Accessibility item: round 0 allows none (finds items macOS never hides), round b+1 allows
@@ -146,12 +148,13 @@ final class App: NSObject, NSApplicationDelegate {
     var permissionWindow: NSWindow?
 
     func explainAccessibility() {
-        if let w = permissionWindow, w.isVisible { NSApp.activate(); return w.makeKeyAndOrderFront(nil) }
+        if let w = permissionWindow, w.isVisible { return focus(w) }
         // Own window instead of NSAlert, whose stacked buttons can't be made full width.
         let w = NSWindow(contentRect: .zero, styleMask: [.titled, .closable, .fullSizeContentView], backing: .buffered, defer: false)
         w.titlebarAppearsTransparent = true
         w.titleVisibility = .hidden
         w.isReleasedWhenClosed = false
+        w.level = .floating // stays above other apps' windows even if macOS refuses to activate us
         for b in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] { w.standardWindowButton(b)?.isHidden = true }
         w.contentView = NSHostingView(rootView: PermissionView(
             open: {
@@ -165,8 +168,15 @@ final class App: NSObject, NSApplicationDelegate {
         w.setContentSize(w.contentView!.fittingSize) // a .zero window does not grow to its SwiftUI content by itself
         w.center()
         permissionWindow = w
-        NSApp.activate()
+        focus(w)
+    }
+
+    // Plain NSApp.activate() is only a request on macOS 14+, often denied to a menu bar app,
+    // which left the window behind others and "Open Settings" not reacting to Return.
+    func focus(_ w: NSWindow) {
+        NSApp.activate(ignoringOtherApps: true)
         w.makeKeyAndOrderFront(nil)
+        w.orderFrontRegardless()
     }
 
     func failHide(_ why: String) {
@@ -286,7 +296,6 @@ struct Panel: View {
         ("left", "Icons left of the icon", "Hide only the icons placed left of the toolbar icon.", "arrow.left.to.line"),
         ("all", "Everything", "Hide every icon, including the clock.", "eye.slash"),
         ("clock", "Everything except clock", "Keep only the clock and date visible.", "clock"),
-        ("clockCC", "Clock & Control Center", "Keep the clock and the Control Center icon.", "switch.2"),
     ]
 
     var body: some View {
@@ -472,7 +481,6 @@ struct PermissionView: View {
             Text("Allow Accessibility access").font(.headline)
             Text("Toolbar Manager needs Accessibility to see which icons sit left or right of its icon "
                  + "in the menu bar, so it knows which ones to hide.")
-            Text("It only reads icon positions. Nothing is recorded or sent anywhere.")
             Text("Turn on Toolbar Manager in the list that opens next, then click the icon again.")
             VStack(spacing: 8) {
                 Button(action: open) { Text("Open Settings").frame(maxWidth: .infinity) }

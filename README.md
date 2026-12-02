@@ -14,6 +14,7 @@ A tiny, native macOS menu bar app that hides your menu bar clutter with a single
   - **Everything**: hide every icon, including the clock.
   - **Everything except clock**: keep only the clock and date visible.
 - **28 icons to choose from** for the toolbar button: shapes, weather, animals and more.
+- **Icon style:** filled while hidden and outlined while shown, the reverse, always filled, or always outlined.
 - **Everything is local.** No login, no network, no tracking.
 - **Lightweight.** A single Swift file with no dependencies. It runs as a menu bar app with no Dock icon.
 

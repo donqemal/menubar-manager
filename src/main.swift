@@ -233,8 +233,13 @@ final class App: NSObject, NSApplicationDelegate {
 
     func updateIcon() {
         let symbol = UserDefaults.standard.string(forKey: "symbol") ?? "circle"
-        // Filled variant while hidden, so the state is visible at a glance.
-        toggle.button?.image = NSImage(systemSymbolName: hidden ? symbol + ".fill" : symbol, accessibilityDescription: nil)
+        let filled = switch UserDefaults.standard.string(forKey: "iconStyle") ?? "filledHidden" {
+            case "outlineHidden": !hidden
+            case "filled": true
+            case "outline": false
+            default: hidden // filled while hidden, so the state is visible at a glance
+        }
+        toggle.button?.image = NSImage(systemSymbolName: filled ? symbol + ".fill" : symbol, accessibilityDescription: nil)
         toggle.button?.setAccessibilityLabel(hidden ? "Show menu bar icons" : "Hide menu bar icons")
     }
 
@@ -261,7 +266,7 @@ final class App: NSObject, NSApplicationDelegate {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { if self.hidden { self.hideLeftItems() } }
             },
             symbolChanged: { [weak self] in self?.updateIcon() })
-        let width: CGFloat = 340
+        let width: CGFloat = 400
         let ideal = NSHostingView(rootView: panel).fittingSize.height
         let top = min(icon.minY, screen.visibleFrame.maxY) - 2
         let height = min(ideal, top - screen.visibleFrame.minY - 10) // scroll if it would run into the Dock
@@ -289,6 +294,7 @@ struct Panel: View {
     let symbolChanged: () -> Void
     @AppStorage("mode") var mode = "left"
     @AppStorage("symbol") var symbol = "circle"
+    @AppStorage("iconStyle") var iconStyle = "filledHidden"
     @State var appeared = false
     let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "dev"
 
@@ -296,6 +302,15 @@ struct Panel: View {
         ("left", "Icons left of the icon", "Hide only the icons placed left of the toolbar icon.", "arrow.left.to.line"),
         ("all", "Everything", "Hide every icon, including the clock.", "eye.slash"),
         ("clock", "Everything except clock", "Keep only the clock and date visible.", "clock"),
+    ]
+
+    // Short tab title, full name as tooltip; "/" reads "when hidden / when shown".
+    // Last field: preview, filled or not per state.
+    static let iconStyles = [
+        ("filledHidden", "Filled/Outline", "Icon filled/outline", [true, false]),
+        ("outlineHidden", "Outline/Filled", "Icon outline/filled", [false, true]),
+        ("filled", "Filled", "Icon always filled", [true]),
+        ("outline", "Outline", "Icon always outlined", [false]),
     ]
 
     var body: some View {
@@ -318,8 +333,38 @@ struct Panel: View {
                 }
             }
 
-            section("Icon", 2) {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 36), spacing: 6)], spacing: 6) {
+            section("Icon style", 2) {
+                // Tab row styled like the icon tiles below (a native segmented control can't take Hover).
+                HStack(spacing: 6) {
+                    ForEach(Self.iconStyles, id: \.0) { id, title, help, preview in
+                        Button { iconStyle = id; symbolChanged() } label: {
+                            VStack(spacing: 4) {
+                                Text(title).font(.system(size: 13))
+                                HStack(spacing: 4) {
+                                    ForEach(preview.indices, id: \.self) { i in
+                                        if i > 0 { Text("/").foregroundStyle(.secondary) }
+                                        Image(systemName: preview[i] ? symbol + ".fill" : symbol)
+                                    }
+                                }
+                                .font(.system(size: 14))
+                                .accessibilityHidden(true) // the title already says it
+                            }
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 8)
+                            .background(RoundedRectangle(cornerRadius: 10)
+                                .fill(id == iconStyle ? Color.accentColor.opacity(0.2) : Color.primary.opacity(0.05)))
+                            .foregroundStyle(id == iconStyle ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
+                        }
+                        .buttonStyle(Hover(grow: true))
+                        .help(help)
+                        .accessibilityAddTraits(id == iconStyle ? .isSelected : [])
+                    }
+                }
+            }
+
+            section("Icon", 3) {
+                // Fixed 7 columns: 28 icons stay 4 full rows at any panel width.
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 7), spacing: 6) {
                     ForEach(App.symbols, id: \.self) { s in
                         Button { symbol = s; symbolChanged() } label: {
                             Image(systemName: s).font(.system(size: 18))
@@ -336,12 +381,12 @@ struct Panel: View {
                 .frame(maxWidth: .infinity)
             }
 
-            section("About", 3) {
+            section("About", 4) {
                 row("lock.shield", "Everything is local", "No login, no network, no tracking.")
                 row("hand.raised", "Accessibility", "Needed to see where icons sit in the menu bar.")
             }
 
-            Divider().stagger(4, appeared)
+            Divider().stagger(5, appeared)
             HStack {
                 Text("Developed with ♥ by donqe").font(.callout).foregroundStyle(.secondary)
                 Spacer()
@@ -351,7 +396,7 @@ struct Panel: View {
                     .buttonStyle(Hover())
                     .keyboardShortcut("q")
             }
-            .stagger(4, appeared)
+            .stagger(5, appeared)
             Button { NSWorkspace.shared.open(URL(string: "https://buymeacoffee.com/donqe")!) } label: {
                 Label("Buy me a coffee", systemImage: "cup.and.saucer.fill")
                     .font(.callout.weight(.medium))
@@ -361,10 +406,10 @@ struct Panel: View {
             }
             .buttonStyle(Hover())
             .help("https://buymeacoffee.com/donqe")
-            .stagger(5, appeared)
+            .stagger(6, appeared)
         }
         .padding(20)
-        .frame(width: 340)
+        .frame(width: 400)
         .onAppear { appeared = true }
     }
 

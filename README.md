@@ -1,23 +1,23 @@
-# Toolbar Manager
+# Menubar Manager
 
 A tiny, native macOS menu bar app that hides your menu bar clutter with a single click.
 
 <p>
-  <img src="docs/menubar.png" alt="A tidy menu bar with Toolbar Manager" width="600">
+  <img src="docs/menubar.png" alt="A tidy menu bar with Menubar Manager" width="600">
 </p>
 
 ## Install
 
 ```sh
-brew tap donqemal/toolbar-manager https://github.com/donqemal/toolbar-manager
-brew trust donqemal/toolbar-manager
-brew install --cask toolbar-manager
+brew tap donqemal/menubar-manager https://github.com/donqemal/menubar-manager
+brew trust donqemal/menubar-manager
+brew install --cask menubar-manager
 ```
 
-Or download `ToolbarManager.dmg` from [Releases](https://github.com/donqemal/toolbar-manager/releases) and drag the app into **Applications**. It must live in `/Applications` to hide icons. The app is not notarized, so on first launch macOS will block it. Allow it under **System Settings → Privacy & Security → Open Anyway**, or run:
+Or download `MenubarManager.dmg` from [Releases](https://github.com/donqemal/menubar-manager/releases) and drag the app into **Applications**. It must live in `/Applications` to hide icons. The app is not notarized, so on first launch macOS will block it. Allow it under **System Settings → Privacy & Security → Open Anyway**, or run:
 
 ```sh
-xattr -dr com.apple.quarantine "/Applications/Toolbar Manager.app"
+xattr -dr com.apple.quarantine "/Applications/Menubar Manager.app"
 ```
 
 > **Note:** On macOS 27, hiding relies on a private macOS API. A future macOS update may break it. If that happens, hiding stops working and the failure is logged.
@@ -27,7 +27,7 @@ xattr -dr com.apple.quarantine "/Applications/Toolbar Manager.app"
 
 - **One-click hiding.** Left-click the toolbar icon to hide icons, then click again to bring them back.
 - **Three hiding modes:**
-  - **Icons left of the icon**: hide only the icons placed to the left of the Toolbar Manager icon. ⌘-drag it next to Control Center to keep just Control Center and the clock.
+  - **Icons left of the icon**: hide only the icons placed to the left of the Menubar Manager icon. ⌘-drag it next to Control Center to keep just Control Center and the clock.
   - **Everything**: hide every icon, including the clock.
   - **Everything except clock**: keep only the clock and date visible.
 - **28 icons to choose from** for the toolbar button: shapes, weather, animals and more.
@@ -36,7 +36,7 @@ xattr -dr com.apple.quarantine "/Applications/Toolbar Manager.app"
 - **Lightweight.** A single Swift file with no dependencies. It runs as a menu bar app with no Dock icon.
 
 <p>
-  <img src="docs/settings.png" alt="Toolbar Manager settings panel" width="360">
+  <img src="docs/settings.png" alt="Menubar Manager settings panel" width="360">
 </p>
 
 ## Usage
@@ -54,7 +54,7 @@ xattr -dr com.apple.quarantine "/Applications/Toolbar Manager.app"
 
 ## Support
 
-If you find Toolbar Manager useful, you can [buy me a coffee ☕](https://buymeacoffee.com/donqe).
+If you find Menubar Manager useful, you can [buy me a coffee ☕](https://buymeacoffee.com/donqe).
 
 ---
 

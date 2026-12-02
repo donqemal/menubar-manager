@@ -8,6 +8,11 @@ final class App: NSObject, NSApplicationDelegate {
     var hidden = false
 
     func applicationDidFinishLaunching(_ n: Notification) {
+        // Renamed from Toolbar Manager: carry over its settings (incl. learned ids, so no relearn flicker).
+        let d = UserDefaults.standard, me = Bundle.main.bundleIdentifier ?? ""
+        if d.persistentDomain(forName: me) == nil, let old = d.persistentDomain(forName: "local.toolbar-manager") {
+            d.setPersistentDomain(old, forName: me)
+        }
         toggle.autosaveName = "toggle"
         toggle.button?.target = self
         toggle.button?.action = #selector(clicked)
@@ -233,7 +238,7 @@ final class App: NSObject, NSApplicationDelegate {
     }
 
     func log(_ s: String) {
-        let url = FileManager.default.homeDirectoryForCurrentUser.appending(path: "Library/Logs/ToolbarManager.log")
+        let url = FileManager.default.homeDirectoryForCurrentUser.appending(path: "Library/Logs/MenubarManager.log")
         let line = Data("\(Date()) \(s)\n".utf8)
         if let h = try? FileHandle(forWritingTo: url) { h.seekToEndOfFile(); h.write(line); try? h.close() }
         else { try? line.write(to: url) }
@@ -332,7 +337,7 @@ struct Panel: View {
             HStack(spacing: 12) {
                 Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 44, height: 44)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Toolbar Manager").font(.title3.bold())
+                    Text("Menubar Manager").font(.title3.bold())
                     Text("Version \(version)").font(.callout).foregroundStyle(.secondary)
                 }
             }
@@ -538,9 +543,9 @@ struct PermissionView: View {
         VStack(alignment: .leading, spacing: 12) {
             Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 64, height: 64)
             Text("Allow Accessibility access").font(.headline)
-            Text("Toolbar Manager needs Accessibility to see which icons sit left or right of its icon "
+            Text("Menubar Manager needs Accessibility to see which icons sit left or right of its icon "
                  + "in the menu bar, so it knows which ones to hide.")
-            Text("Turn on Toolbar Manager in the list that opens next, then click the icon again.")
+            Text("Turn on Menubar Manager in the list that opens next, then click the icon again.")
             VStack(spacing: 8) {
                 Button(action: open) { Text("Open Settings").frame(maxWidth: .infinity) }
                     .buttonStyle(.borderedProminent)

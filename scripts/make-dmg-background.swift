@@ -30,7 +30,7 @@ func text(_ s: String, y: CGFloat, size: CGFloat, weight: NSFont.Weight, color: 
     (s as NSString).draw(in: NSRect(x: 0, y: y, width: w, height: size * 1.5), withAttributes: [
         .font: NSFont.systemFont(ofSize: size, weight: weight), .foregroundColor: color, .paragraphStyle: style])
 }
-text("Toolbar Manager", y: 44, size: 22, weight: .semibold, color: NSColor(white: 0.15, alpha: 1))
+text("Menubar Manager", y: 44, size: 22, weight: .semibold, color: NSColor(white: 0.15, alpha: 1))
 text("Drag the app into Applications to install", y: 318, size: 13, weight: .regular, color: NSColor(white: 0.45, alpha: 1))
 
 NSGraphicsContext.current?.flushGraphics()

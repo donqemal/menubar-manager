@@ -1,6 +1,6 @@
 cask "menubar-manager" do
-  version "1.1.0"
-  sha256 "31705cc852d23e55578b60a4ea0fe5ff3b2a1e97de94454e303bf648907ec051"
+  version "1.2.0"
+  sha256 "c0338ceb2e65e56b00793f2cd103cbe04913b936891fb5ed1d35ba5db54e1073"
 
   url "https://github.com/donqemal/menubar-manager/releases/download/v#{version}/MenubarManager.dmg"
   name "Menubar Manager"

@@ -35,8 +35,9 @@ final class App: NSObject, NSApplicationDelegate {
         let e = NSApp.currentEvent
         if e?.type == .rightMouseUp || e?.modifierFlags.contains(.control) == true { return showMenu() }
         hidden.toggle()
-        hidden ? hideLeftItems() : showAll()
         updateIcon()
+        // Let the new icon draw first; the Accessibility scan blocks the main thread for a moment.
+        DispatchQueue.main.async { self.hidden ? self.hideLeftItems() : self.showAll() }
     }
 
     // macOS 27 ejects over-wide status items, so the length trick is dead. Instead use the private
@@ -189,14 +190,27 @@ final class App: NSObject, NSApplicationDelegate {
     // macOS 27 system extras are owned by MenuBarAgent / Control Center and carry their id
     // (com.apple.menuextra.clock...) on the item's first child.
     func menuItems() -> [(bundle: String, key: String, x: CGFloat, y: CGFloat, system: Bool)] {
-        func str(_ e: AXUIElement, _ a: String) -> String? {
+        @Sendable func str(_ e: AXUIElement, _ a: String) -> String? {
             var v: CFTypeRef?
             return AXUIElementCopyAttributeValue(e, a as CFString, &v) == .success ? v as? String : nil
         }
-        return NSWorkspace.shared.runningApplications.flatMap { app -> [(bundle: String, key: String, x: CGFloat, y: CGFloat, system: Bool)] in
-            guard let id = app.bundleIdentifier, !["xpc", "appex"].contains(app.bundleURL?.pathExtension ?? "") else { return [] }
-            let ax = AXUIElementCreateApplication(app.processIdentifier)
-            AXUIElementSetMessagingTimeout(ax, 0.3) // default is seconds per app; one hung app would stall the click
+        typealias Item = (bundle: String, key: String, x: CGFloat, y: CGFloat, system: Bool)
+        let apps = NSWorkspace.shared.runningApplications.compactMap { app -> (String, pid_t)? in
+            guard let id = app.bundleIdentifier, !["xpc", "appex"].contains(app.bundleURL?.pathExtension ?? "") else { return nil }
+            return (id, app.processIdentifier)
+        }
+        // ~60 apps asked one by one took over a second; in parallel it is about the slowest single app.
+        var found = [[Item]](repeating: [], count: apps.count)
+        found.withUnsafeMutableBufferPointer { out in
+            DispatchQueue.concurrentPerform(iterations: apps.count) { out[$0] = itemsOf(apps[$0].0, apps[$0].1) }
+        }
+        return found.flatMap { $0 }
+
+        func itemsOf(_ id: String, _ pid: pid_t) -> [Item] {
+            let ax = AXUIElementCreateApplication(pid)
+            // Responsive apps answer in ~25ms; suspended helpers (WebKit...) never do and would set the pace.
+            // shortcut: an app busier than 0.15s is skipped for this click, so its icon counts as hidden; raise if icons get missed.
+            AXUIElementSetMessagingTimeout(ax, 0.15)
             var bar: CFTypeRef?, kids: CFTypeRef?
             guard AXUIElementCopyAttributeValue(ax, "AXExtrasMenuBar" as CFString, &bar) == .success,
                   AXUIElementCopyAttributeValue(bar as! AXUIElement, kAXChildrenAttribute as CFString, &kids) == .success

@@ -7,7 +7,7 @@ BIN="$APP/Contents/MacOS/ToolbarManager"
 rm -rf "$APP" && mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp Info.plist "$APP/Contents/"
 cp AppIcon.icns "$APP/Contents/Resources/" # regenerate: see scripts/make-icon.swift
-for a in arm64 x86_64; do swiftc -O -target "$a-apple-macos14" Sources/main.swift -o "$BIN-$a"; done
+for a in arm64 x86_64; do swiftc -O -target "$a-apple-macos14" src/main.swift -o "$BIN-$a"; done
 lipo -create "$BIN-arm64" "$BIN-x86_64" -output "$BIN" && rm "$BIN-arm64" "$BIN-x86_64"
 codesign --force --sign - --identifier local.toolbar-manager "$APP"
 echo "Built $APP"
